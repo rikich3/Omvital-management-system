@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: oms
+  threads:
+    virtual:
+      enabled: true          # Virtual Threads (Java 21)
+  datasource:
+    url: ${OMS_DB_URL:jdbc:postgresql://localhost:5432/oms}
+    username: ${OMS_DB_USER:oms}
+    password: ${OMS_DB_PASSWORD:oms}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: America/Lima
+  flyway:
+    enabled: true
+    schemas: personal,clinico,pagos,reportes
+    default-schema: personal
+  servlet:
+    multipart:
+      max-file-size: 5MB
+  jackson:
+    time-zone: America/Lima
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.probes.enabled: true
+
+oms:
+  jwt:
+    secret: ${OMS_JWT_SECRET:cambia-este-secreto-en-produccion-por-uno-de-32+caracteres}
+    ttl-hours: ${OMS_JWT_TTL_HOURS:10}
+  seed-demo: ${OMS_SEED_DEMO:true}
+  uploads-dir: ${OMS_UPLOADS_DIR:./data/uploads}
+  timezone: America/Lima
+  rules:
+    igv-rate: 0.18
+    same-day-eval-discount: 25.00
+    min-initial-payment: 50.00
+    tardiness-tolerance-minutes: 10
+    inter-branch-margin-minutes: 45

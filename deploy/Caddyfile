@@ -1,0 +1,32 @@
+# OMS_DOMAIN=clinica.tudominio.pe activa HTTPS automático (Let's Encrypt).
+# Para pruebas locales deja OMS_DOMAIN=:80 (sin TLS).
+{$OMS_DOMAIN::80} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# API REST del monolito modular (JWT con rol y sede_id)
+	handle /api/* {
+		reverse_proxy clinical-monolith:8080
+	}
+
+	# Actuator no se expone hacia internet
+	handle /actuator/* {
+		respond 404
+	}
+
+	# SPA: cualquier ruta desconocida vuelve a index.html
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
